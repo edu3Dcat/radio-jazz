@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ràdio Jazz</title>
+<meta name="claude:search" content="Una ràdio de la història del jazz per estacions: Nova Orleans, Chicago, Harlem, Kansas City, swing, bebop, cool, hard bop, modal i fusió. Cada estació té una explicació que es pot escoltar en veu alta i una selecció de peces comentades per escoltar. Té l'aspecte d'una funda de disc dels anys cinquanta amb una línia de temps com un mapa de metro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, una ràdio per aprendre escoltant
+   IDEA una funda de disc de jazz dels cinquanta i el mapa de ruta del jazz pel país
+   PICTURE línia de temps com un mapa de metro: cada estació és una ciutat i una època
+   COLOUR fons paper càlid, tinta negra, vermell de segell, groc mostassa; nit gairebé negra
+   TYPE Big Shoulders Display + Source Serif 4
+   LAYOUT títol a dalt, mapa a tota amplada, sota l'estació triada i les peces; reproductor fix a baix */
+:root{color-scheme:light dark;--bg:light-dark(#f3ece0,#121110);--ink:light-dark(#151312,#efe8dc);--mut:light-dark(#5d5750,#a9a196);--red:light-dark(#c8102e,#ff4a5f);--mus:light-dark(#e0a419,#f2bb3a);--card:light-dark(#fffaf2,#1d1b19);--line:light-dark(#d8cdbb,#3a3632)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip;padding-bottom:120px}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.disp{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.02;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(48px,8vw,96px);font-weight:800}
+h1 b{color:var(--red)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px}
+.lede{max-width:52ch;margin:.4em 0 0;color:var(--mut)}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font:600 15px/1 "Source Serif 4",Georgia,serif;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:11px 16px;border-radius:999px;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.on,.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.map{background:var(--ink);color:var(--bg)}
+.metro{overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
+.line{display:grid;grid-template-columns:repeat(10,minmax(118px,1fr));position:relative;min-width:1180px}
+.line::before{content:"";position:absolute;left:4%;right:4%;top:47px;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red),var(--mus))}
+.stop{scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-start;align-self:start;background:none;border:0;color:inherit;text-align:left;cursor:pointer;padding:0 8px 0 0;font:inherit}
+.stop .yr{font:600 14px/1 "Source Serif 4",serif;opacity:.7;display:block;height:24px}
+.stop .dot{display:block;width:34px;height:34px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);box-shadow:0 0 0 3px var(--bg);margin:8px 0 14px}
+.stop .nm{font:800 22px/1.05 "Big Shoulders Display",sans-serif;display:block}
+.stop .ct{font-size:14px;opacity:.75;display:block;margin-top:3px}
+.stop.act .dot{background:var(--red);box-shadow:0 0 0 3px var(--bg),0 0 0 8px var(--red)}
+.stop:focus-visible{outline:2px solid var(--mus);outline-offset:4px}
+.station{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.sleeve{position:sticky;top:16px;max-height:calc(100vh - 136px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent;background:var(--red);color:#fff;border-radius:6px;padding:clamp(20px,3vw,32px)}
+.sleeve .num{position:sticky!important;float:right;bottom:auto!important;right:auto!important;top:-12px;margin:-8px -8px 0 0}
+.sleeve .num{font:800 clamp(80px,12vw,150px)/.85 "Big Shoulders Display",sans-serif;opacity:.25;position:absolute;right:12px;bottom:-6px}
+.sleeve h2{font-size:clamp(38px,5vw,60px);font-weight:800}
+.sleeve .meta{font-size:15px;opacity:.9;margin:.4em 0 1em}
+.sleeve p{margin:0 0 .8em;position:relative}
+.sleeve .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative}
+.sleeve .btn{border-color:#fff;color:#fff}
+.sleeve .btn.solid{background:#fff;color:var(--red)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 1em;padding:0;list-style:none;position:relative}
+.keys li{font-size:13px;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:999px}
+.tracks{display:grid;gap:14px;list-style:none;margin:0;padding:0}
+.trk{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px}
+.trk.now{border-color:var(--red);box-shadow:inset 5px 0 0 var(--red)}
+.trk .n{font:800 34px/1 "Big Shoulders Display",sans-serif;color:var(--red);grid-row:span 3}
+.trk h3{font-size:26px;font-weight:600}
+.trk .who{color:var(--mut);font-size:15px}
+.trk p{margin:.4em 0 .2em}
+.trk .row{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.trk .row a{color:var(--ink);font-size:15px}
+.trk .paste{grid-column:2;display:flex;gap:8px;margin-top:8px}
+.trk .paste input{flex:1;font:16px "Source Serif 4",serif;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ok{font-size:14px;color:var(--mut)}
+.player{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;z-index:9}
+.player .info{flex:1;font-size:15px;line-height:1.3}
+.player .info b{font:800 20px/1 "Big Shoulders Display",sans-serif;display:block}
+.player .btn{border-color:var(--bg);color:var(--bg)}
+#yt{width:178px;height:100px;border-radius:4px;overflow:hidden;flex:none;background:#000}
+#yt[hidden]{display:none!important}
+#sp{width:min(400px,42vw);height:80px;flex:none;border-radius:12px;overflow:hidden}
+#sp[hidden]{display:none!important}
+#sp iframe{border:0;display:block}
+.eq{display:inline-flex;gap:3px;height:22px;align-items:end;flex:none}
+.eq i{width:5px;background:var(--mus);height:30%}
+.playing .eq i{animation:eq .9s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{to{height:100%}}
+@media (prefers-reduced-motion:reduce){.playing .eq i{animation:none;height:70%}}
+.foot{color:var(--mut);font-size:14px}
+.foot details{margin-top:12px}
+.foot textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
+@media(max-width:820px){.station{grid-template-columns:1fr}.sleeve{position:relative;top:0;max-height:none;overflow:visible}}
+@media(max-width:700px){.player{flex-wrap:wrap}#sp{order:5;width:100%}}
+@media(max-width:600px){#yt{width:120px;height:68px}.player .btn.hide-s{display:none}.trk{grid-template-columns:1fr}.trk .n{grid-row:auto;font-size:26px}.trk .row,.trk .paste{grid-column:1}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Ràdio <b>Jazz</b></h1>
+    <p class="lede">Un recorregut pel jazz, ciutat a ciutat i època a època. Tria una estació, escolta l'explicació i després la música que la defineix.</p>
+  </div>
+  <div>
+    <div class="modes" role="group" aria-label="Mode d'escolta">
+      <button class="btn on" data-mode="tot">Explicació + música</button>
+      <button class="btn" data-mode="musica">Només música</button>
+    </div>
+  </div>
+</div></header>
+
+<section class="band map" aria-label="Mapa de les estacions"><div class="wrap metro"><div class="line" id="line"></div></div></section>
+
+<main class="band"><div class="wrap station" id="station"></div></main>
+
+<section class="band foot"><div class="wrap">
+  <p>La veu és la del teu navegador (busca una veu catalana; si no n'hi ha, en fa servir una d'espanyola). La música sona amb el reproductor de Spotify a la part de baix. Si tens la sessió de Spotify oberta en aquest navegador, les peces sonen senceres; si no, Spotify només en deixa sentir un tros de 30 segons. Si alguna peça no és la versió que t'agrada, l'id de Spotify és dins de <code>const SP</code> a l'index.html.</p>
+</div></section>
+
+<div class="player" id="player">
+  <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <div class="info" id="pinfo"><b>Ràdio aturada</b>Tria una estació i prem «Engega la ràdio».</div>
+  <div id="yt" hidden></div>
+  <div id="sp" hidden></div>
+  <button class="btn hide-s" id="pnext">Següent</button>
+  <button class="btn" id="pstop">Atura</button>
+</div>
+
+<script>
+{
+// Enllaços de YouTube desats al fitxer (id de pista → id de vídeo). Es pot omplir amb el text de «Desa els enllaços».
+const ENLLACOS = {};
+// Peces de Spotify (id de pista → id de Spotify)
+const SP = {"odjb":"4xR1tOO9p4cnDNmIEttfaZ","westend":"1yvkKwvTiQmq0Saw1quM9l","sowhat":"3Cwhf9hf89L8qIRy0T6GFv","oliver":"1ellvuD5W8qe7qXUCr5wsV","bechet":"1hXvtcuRbQPlFHJBx8dwhO","jelly":"5MXn4YVFQ4uebJ2zaIquKZ","maple":"2pxjdd6dbTiNN0rWyWdMAN","stlouis":"4u2mGcx8iAPueKUOFNQUmb","tigerodjb":"1Rmp9nLBpi1uAkZqWCLkJL","highsoc":"2HksMf9iIH0YKbrXNRH1KA","muskrat":"5uGpGmgtpTPPUCP9E0mZjc","pearls":"2BC47W30dbvFH671ocSjUU","potato":"4HxU6ml5QCoW2zGDIAHsig","weather":"3xCM9RLOLPIze3YDbjDi17","bix":"29JtYlxdCbW91EMXzn8dG5","heebie":"4FINjzgcPjqR2PPpnWrCKF","struttin":"43QRJNdGe4GaO0ucHHQnmS","57var":"7hDFWjBNSIlXpaC0ig3blc","davenport":"6CUI9JStJTOGRVhdDEoQx2","chinaboy":"3v354YF4PO3eXdwuvzrXgP","carolina":"11wRQCSeIxhc03agkCQmtN","handful":"6e6UMrs0RxAOOgX7PVYXqi","stampede":"0RGuOCx237Nvz1EOlLpUkB","mood":"6Pcz63KmTfvdyCMGftdbmV","toodle":"38kfIKMsWWQX2nZpm1Wosv","creole":"2IX6ecEBpx6JyYSnY7NESE","sugarfoot":"0BKDbB1fcbbQLmojOhfyvZ","misbehavin":"6AAsnucyja7oSYCW8M1Bv5","minnie":"2LjZZp3CtbVuZwwu902TtI","tigertatum":"1OgvljIxrvi9vmSxqcjxZb","moten":"4G4IKjcjRO2y73gY8eCq24","oneoclock":"2dD4mGdJQ4iNiJ3Ut5V9N1","lester":"7m2kGlmWyZUNs0v8o0HaHC","rollem":"2wKPkeY410I0EvBP3is9gv","woodside":"6VuuY1mQwKmUuhlNh1Wae2","taxiwar":"1b5UMqpIVuTlt4ssoCoZmh","walkin":"7jE6cqapmMu6PJvHLUMi0i","toby":"74CsqMqUxzPQy9TVYJOYbf","hootie":"0OIk9WWmkuD8Mb6ycjAjgb","singsing":"3iGThMho9G8pZGp9WlxQic","tisket":"1pRFzy77v2CKahC4o3dFZR","atrain":"40HyuVwnccxOmQGV4dTF3k","body":"5bvAFF8k5LFVcqcVOdUUUc","savoy":"1xUJ1mdLAysxNBtO9w3J2g","inthemood":"4BYaG1qTm0nK0zONEPTH3w","strange":"660TMEKR7f7ExckON0oRGN","cottontail":"6pzfbuyvWB0wL0XgcRRyO6","minorswing":"2xmj4j9TBvSSgM2Di4wj1v","flyinghome":"4T1egSZZr24OUyRITniFrX","koko":"51mk0FeNTNnpZoLnbbjI0i","salt":"603BuB7q7nMZXvYLmYTnD6","midnight":"3VHRY1FpudQflQVXq0migY","poco":"05yHYjB7CWXgRTmApvS4Wh","groovin":"6trbOwbV2uQCmxgyPdEwu5","tunisia":"3WJo6BjKmIcEqaRsXCQf6f","ornithology":"4OSvBGdCuXvltdWwy8Nvpo","parkersmood":"1N0v3nfA2eCWKi5lEDGHFf","manteca":"7sTm7S9mwYo6u3pz4z7wBc","epistrophy":"1SltxT68Tv4U0ZC7K2szjR","boplicity":"0oejGCi0Wey6kUibPf70So","bernie":"23tfgnpXCU0ZjxZepcqD8T","valentine":"4l9hml2UCnxoNI3yCdL1BW","takefive":"1YQWosTIljIvxAgHWTp7KP","jeru":"3ufQQGB1A9Ls0MGOcAKA4h","subcon":"4sjtlPTqNNE381vW5HPQ9A","walkinshoes":"23Anh6Lvu5BYhNiUG4CJD2","django":"1GypNVSEYtGzTXOV5E9OpS","bluerondo":"7CrNF9zL7tIQ2269DVxzST","ipanema":"58TnktmMKygKvmKEHInhuc","moanin":"5wnU6BO1GpOWeyn2RwIpJE","joyspring":"2oMaXY0yiWhAEWD7SutXh2","thomas":"3fZudeMdMXtkumkYsxfWGe","father":"0wbGtUfHXu9sTEuzKMyNEB","bluetrain":"3zIuHdD8dkh1vPxQu334T7","blue7":"0aBGM7hBtwu0Ju3FiRYdY3","bluesmarch":"2huK8LxCqT2Gbn2aQkEmM7","mingus":"16nJl8NnriCJxraco5Zssm","worksong":"4S9tKO6hlO8kCTheOJkoHr","sidewinder":"6MCG3F1jyvoykfHjLHyD1b","giant":"18KSLe1ScEmgFt1XnyRSCV","debby":"6EC51OfUhguCbNp5H5SdGm","lonely":"23aDP04QX8MAHA99FLaPtN","supreme":"0CLbmkYmQIWiEwnsbOkLpd","allblues":"0tYgqYrAgGTyi5GhYKsIkP","favthings":"2JOEPbuwVf0nafGnMSVEhH","ghosts":"5s2AG3CgBFCDzTkAZyTKj2","maiden":"6WtuvQAy8RHSA4dG4a0ssF","footprints":"3uWKW2gcznjA0XJi9EW8oh","bitches":"2j3f3FJtSBYS8LqwIu4w1W","birds":"2VMu9l8AHdiTf1izAxnx5n","chameleon":"4Ce66JznW8QbeyTdSzdGwR","birdland":"19vVghIuHm3IAfN4xpRF3q","silentway":"4euhWIni8qpXWCqy66e9eg","redclay":"2JdllRPH6a8NCpt2bpxpns","spain":"5RrJCusmR1J54b5ivqdWIu","watermelon":"2zQl59dZMzwhrmeSBEgiXY","brightsize":"6UwTR0kjCtlT4FMNtIvLac","donnalee":"7CfCkdTNWFQDopWol8SWYQ","ladybe":"6bhj9DMUfXHjd92HaQCA40","inamist":"5Bk13n28rlG7GYCKDshsQM"};
+
+const E = [
+{id:"nola",any:"1895–1923",nom:"Nova Orleans",ciutat:"Louisiana",claus:["Polifonia col·lectiva","Cornetí, clarinet i trombó","Marxes, blues i ragtime"],
+intro:["El jazz neix a Nova Orleans cap a l'any 1900, en una ciutat portuària on es barregen la cultura criolla d'arrel francesa i espanyola, la música afroamericana del blues i els espirituals, les bandes de música de desfilada i el ragtime del piano.",
+"La formació típica és petita: el cornetí porta la melodia, el clarinet hi fa filigranes per sobre i el trombó fa línies greus per sota. Tots improvisen alhora: és la polifonia col·lectiva. Quan el 1917 es tanca el barri de Storyville i comença la Gran Migració cap al nord, molts músics se'n van, i el jazz viatja amb ells."],
+t:[
+{id:"odjb",tit:"Livery Stable Blues",qui:"Original Dixieland Jass Band · 1917",per:"És el primer disc de jazz que es va publicar. El van gravar músics blancs de Nova Orleans a Nova York. No és el millor jazz de l'època, però va fer que el món sencer sentís parlar d'aquesta música nova, amb els instruments imitant animals."},
+{id:"oliver",tit:"Dipper Mouth Blues",qui:"King Oliver's Creole Jazz Band · 1923",per:"Aquí sents de veritat el so de Nova Orleans: tots improvisant junts sense trepitjar-se. El solo de cornetí amb sordina de King Oliver es va copiar durant anys, i al segon cornetí hi ha un jove Louis Armstrong."},
+{id:"bechet",tit:"Wild Cat Blues",qui:"Clarence Williams' Blue Five amb Sidney Bechet · 1923",per:"Sidney Bechet, criollo de Nova Orleans, va ser el primer gran solista del jazz, abans i tot que Armstrong. Escolta el seu saxo soprano: un vibrato ample i apassionat que domina tota la gravació."},
+{id:"jelly",tit:"Black Bottom Stomp",qui:"Jelly Roll Morton's Red Hot Peppers · 1926",per:"Jelly Roll Morton deia que havia inventat el jazz. No és veritat, però va ser el primer gran compositor i arranjador del gènere: aquí tot està pensat, els canvis de ritme, els breaks i les entrades de cada instrument, i tot i així sona lliure."},
+{id:"maple",tit:"Maple Leaf Rag",qui:"Scott Joplin · composta el 1899",per:"Abans del jazz hi havia el ragtime, i aquest és el rag més famós de Scott Joplin: síncopes a la mà dreta sobre una mà esquerra regular com una marxa. El jazz agafarà aquest balanceig i l'alliberarà."},
+{id:"stlouis",tit:"St. Louis Blues",qui:"Bessie Smith amb Louis Armstrong · 1925",per:"L'altra arrel: el blues. Bessie Smith, l'emperadriu del blues, canta el tema de W. C. Handy i Armstrong li respon amb el cornetí, frase per frase, com en una conversa."},
+{id:"tigerodjb",tit:"Tiger Rag",qui:"Original Dixieland Jass Band · 1918",per:"Un dels temes més tocats del repertori de Nova Orleans, nascut d'una antiga quadrilla francesa. Escolta el trombó que fa el rugit del tigre. Més endavant el sentiràs de nou, a Harlem, transformat per Art Tatum."},
+{id:"highsoc",tit:"High Society",qui:"King Oliver's Creole Jazz Band · 1923",per:"Una marxa de banda de desfilada convertida en jazz. El solo de clarinet, que aquí toca Johnny Dodds, era la prova que havia de passar qualsevol clarinetista de Nova Orleans."},
+{id:"muskrat",tit:"Muskrat Ramble",qui:"Louis Armstrong and His Hot Five · 1926",per:"El tema és de Kid Ory, el trombonista, i mostra l'estil «tailgate»: el trombó fa glissandos greus, com si toqués des de la part de darrere d'un carro de desfilada."},
+{id:"pearls",tit:"The Pearls",qui:"Jelly Roll Morton, piano sol · 1923",per:"Morton sol al piano: ragtime que ja és jazz, amb ritmes que ell anomenava «el toc espanyol» i que venien del Carib. És el compositor ensenyant les seves joies una per una."}]},
+{id:"chi",any:"1918–1930",nom:"Chicago",ciutat:"Illinois",claus:["Neix el solista","Louis Armstrong","Discogràfiques i clubs del South Side"],
+intro:["Amb la Gran Migració, els músics de Nova Orleans arriben a Chicago, on hi ha feina, clubs al South Side i companyies que graven discos. Aquí passa el canvi més important de la història del jazz: el solista passa al davant.",
+"Louis Armstrong, amb els seus Hot Five i Hot Seven, demostra que un sol músic pot improvisar un solo llarg, amb un discurs propi i un swing irresistible. Al mateix temps, joves blancs de la ciutat, com Bix Beiderbecke, creen un estil més lleuger i líric que es coneixerà com a estil Chicago."],
+t:[
+{id:"potato",tit:"Potato Head Blues",qui:"Louis Armstrong and His Hot Seven · 1927",per:"Fixa't en el solo de cornetí cap al final, amb la banda fent stop-time, acords curts i aturades. Armstrong vola per sobre amb una seguretat i un swing que ningú no havia tocat abans. Aquí el jazz es converteix en art de solistes."},
+{id:"westend",tit:"West End Blues",qui:"Louis Armstrong and His Hot Five · 1928",per:"La introducció de trompeta sola és potser la frase més famosa del jazz antic. Escolta també el diàleg de scat entre la veu d'Armstrong i el clarinet, i la nota llarga final."},
+{id:"weather",tit:"Weather Bird",qui:"Louis Armstrong i Earl Hines · 1928",per:"Un duet de trompeta i piano, com una conversa entre dos genis. Earl Hines tocava el piano amb la mà dreta com si fos una trompeta, en octaves, i aquí es contesten i es desafien."},
+{id:"bix",tit:"Singin' the Blues",qui:"Frankie Trumbauer amb Bix Beiderbecke · 1927",per:"El contrapunt a Armstrong: Bix toca el cornetí amb un so rodó, net i reflexiu, gairebé sense pressa. Aquest solo va influir molt en el jazz suau i intimista que vindria vint anys després."},
+{id:"heebie",tit:"Heebie Jeebies",qui:"Louis Armstrong and His Hot Five · 1926",per:"Diu la llegenda que a Armstrong li va caure el paper de la lletra i va seguir cantant amb síl·labes inventades. Sigui veritat o no, aquest disc va popularitzar el scat."},
+{id:"struttin",tit:"Struttin' with Some Barbecue",qui:"Louis Armstrong and His Hot Five · 1927",per:"Un tema de Lil Hardin, pianista i aleshores esposa d'Armstrong. Va ser ella qui el va animar a deixar King Oliver i ser el seu propi cap. Tot el disc respira confiança."},
+{id:"57var",tit:"57 Varieties",qui:"Earl Hines, piano sol · 1928",per:"Hines trenca el ritme regular del stride amb aturades, salts i frases de trompeta a la mà dreta. Per això li deien el «trumpet style» del piano."},
+{id:"davenport",tit:"Davenport Blues",qui:"Bix Beiderbecke and His Rhythm Jugglers · 1925",per:"Bix va néixer a Davenport, a Iowa, i va aprendre jazz escoltant els vaixells del Mississipí. És un dels pocs temes que va compondre, amb el seu so de cornetí clar com una campana."},
+{id:"inamist",tit:"In a Mist",qui:"Bix Beiderbecke, piano sol · 1927",per:"Bix també tocava el piano, i escoltava Debussy i Ravel. Aquesta peça barreja harmonies impressionistes amb jazz: una porta que només es tornarà a obrir anys després."},
+{id:"chinaboy",tit:"China Boy",qui:"McKenzie and Condon's Chicagoans · 1927",per:"Joves blancs del barri, alguns de l'institut Austin High, que havien après escoltant Oliver i Armstrong. Toquen més nerviosos i amb més empenta: és l'anomenat «estil Chicago»."}]},
+{id:"harlem",any:"1920–1935",nom:"Harlem",ciutat:"Nova York",claus:["Piano stride","Les primeres big bands","El Cotton Club"],
+intro:["Als anys vint, Nova York es converteix en la capital de l'espectacle i Harlem viu el seu Renaixement cultural. Els pianistes de stride, com James P. Johnson i Fats Waller, toquen amb una mà esquerra que salta entre greus i acords, i competeixen en festes de pis.",
+"També neixen les grans orquestres: Fletcher Henderson organitza la banda en seccions de metalls i de canyes que es responen, la base del que serà el swing. I Duke Ellington, al Cotton Club, fa de l'orquestra el seu instrument i crea colors sonors que ningú més té."],
+t:[
+{id:"carolina",tit:"Carolina Shout",qui:"James P. Johnson · 1921",per:"La peça que tot pianista de Harlem havia d'aprendre. Duke Ellington i Fats Waller la van estudiar nota a nota. Escolta la mà esquerra: és el motor del stride."},
+{id:"handful",tit:"Handful of Keys",qui:"Fats Waller · 1929",per:"Waller, deixeble de James P. Johnson, porta el stride a un virtuosisme alegre i ple d'humor. És piano sol, però sona com una orquestra sencera."},
+{id:"stampede",tit:"The Stampede",qui:"Fletcher Henderson and His Orchestra · 1926",per:"Aquí sents la big band naixent: seccions que es passen frases, crida i resposta, i un solo de saxo tenor de Coleman Hawkins, l'home que va convertir aquest instrument en una veu solista del jazz."},
+{id:"mood",tit:"Mood Indigo",qui:"Duke Ellington and His Orchestra · 1930",per:"El so d'Ellington: un trio de trompeta amb sordina, trombó i clarinet greu que crea un color misteriós i nou. No és només ball, és composició orquestral feta amb el jazz."},
+{id:"toodle",tit:"East St. Louis Toodle-Oo",qui:"Duke Ellington and His Orchestra · 1927",per:"El so «jungle» de l'Ellington primerenc: la trompeta de Bubber Miley amb sordina de desembús fa un gemec rugós, com una veu. Era la sintonia de l'orquestra."},
+{id:"creole",tit:"Creole Love Call",qui:"Duke Ellington amb Adelaide Hall · 1927",per:"La cantant Adelaide Hall no canta cap paraula: fa servir la veu com si fos un instrument més de l'orquestra. Una idea molt moderna per a l'any 1927."},
+{id:"sugarfoot",tit:"Sugar Foot Stomp",qui:"Fletcher Henderson amb Louis Armstrong · 1925",per:"És el Dipper Mouth Blues de King Oliver, arranjat per Don Redman per a big band. Armstrong porta a Nova York el solo del seu mestre. Escolta com Nova Orleans es converteix en orquestra."},
+{id:"misbehavin",tit:"Ain't Misbehavin'",qui:"Louis Armstrong · 1929",per:"Una cançó de Fats Waller per a un musical de Broadway. Armstrong la canta i la toca, i la converteix en jazz. El jazz comença a fer seu el repertori de les cançons populars."},
+{id:"minnie",tit:"Minnie the Moocher",qui:"Cab Calloway and His Orchestra · 1931",per:"Calloway va substituir Ellington al Cotton Club. El seu «hi-de-hi-de-ho», que el públic contestava, en va fer una estrella. És el Harlem de l'espectacle."},
+{id:"tigertatum",tit:"Tiger Rag",qui:"Art Tatum · 1933",per:"El mateix tema que a Nova Orleans, però tocat per Art Tatum poc després d'arribar a Nova York. Gairebé cec, tenia una tècnica que fins i tot els pianistes clàssics admiraven. Sembla que hi toquin dos pianistes."}]},
+{id:"kc",any:"1928–1940",nom:"Kansas City",ciutat:"Missouri",claus:["Riffs i blues","Jam sessions","Ritme 4/4 lleuger"],
+intro:["Durant la Prohibició, el polític Tom Pendergast controla Kansas City i la ciutat està oberta tota la nit: clubs, alcohol i feina per als músics. Aquí el jazz pren un altre camí, més arrelat al blues i a les jam sessions que s'allarguen fins a l'alba.",
+"Les orquestres toquen sovint sense partitura, amb riffs, frases curtes repetides que les seccions es llancen l'una a l'altra. La secció rítmica de Count Basie inventa un swing lleuger i fluid, amb el contrabaix marcant les quatre parts del compàs. I Lester Young hi toca el saxo tenor amb una relaxació que influirà tothom."],
+t:[
+{id:"moten",tit:"Moten Swing",qui:"Bennie Moten's Kansas City Orchestra · 1932",per:"L'orquestra de la qual sortiria Count Basie, que ja hi toca el piano. Aquí el ritme ja no és el de Nova Orleans: és un swing en quatre temps, lleuger, que empeny cap endavant."},
+{id:"oneoclock",tit:"One O'Clock Jump",qui:"Count Basie and His Orchestra · 1937",per:"Un blues construït amb riffs, el segell de Kansas City. Escolta com Basie toca poquíssimes notes al piano i deixa espai: menys és més. La secció rítmica sembla que suri."},
+{id:"lester",tit:"Lester Leaps In",qui:"Count Basie's Kansas City Seven amb Lester Young · 1939",per:"Lester Young toca el tenor amb un so lleuger i frases que flueixen sense esforç, al contrari del so potent de Coleman Hawkins. Gairebé tots els saxofonistes posteriors, inclòs Charlie Parker, el van estudiar."},
+{id:"rollem",tit:"Roll 'Em Pete",qui:"Big Joe Turner i Pete Johnson · 1938",per:"El costat més blues de Kansas City: un cridaner de blues i un pianista de boogie-woogie. Molts consideren que aquesta gravació ja anuncia el rock and roll."},
+{id:"ladybe",tit:"Oh, Lady Be Good",qui:"Jones-Smith Incorporated · 1936",per:"El primer disc de Lester Young, amb membres de la banda de Basie. Charlie Parker de jove es va aprendre aquest solo nota a nota."},
+{id:"woodside",tit:"Jumpin' at the Woodside",qui:"Count Basie and His Orchestra · 1938",per:"Riffs que s'apilen fins a fer una onada imparable. La secció rítmica de Basie, amb Freddie Green a la guitarra, Walter Page al contrabaix i Jo Jones a la bateria, era coneguda com «l'All-American Rhythm Section»."},
+{id:"taxiwar",tit:"Taxi War Dance",qui:"Count Basie and His Orchestra · 1939",per:"Escolta el contrast entre els dos tenors de Basie: la lleugeresa de Lester Young i el so més robust de Buddy Tate. Era una de les gràcies de Kansas City."},
+{id:"walkin",tit:"Walkin' and Swingin'",qui:"Andy Kirk and His Clouds of Joy · 1936",per:"La pianista i arranjadora Mary Lou Williams, una de les grans figures del jazz de Kansas City. Els seus arranjaments per a seccions de vent són elegants i plens de swing. Anys després va ajudar els joves del bebop."},
+{id:"toby",tit:"Toby",qui:"Bennie Moten's Kansas City Orchestra · 1932",per:"De la mateixa sessió que Moten Swing, en plena crisi econòmica. Tempo ràpid, Ben Webster al tenor i Basie al piano: l'escola de Kansas City a tota velocitat."},
+{id:"hootie",tit:"Hootie Blues",qui:"Jay McShann Orchestra · 1941",per:"L'última gran banda de Kansas City. Aquí hi ha un dels primers solos gravats d'un jove Charlie Parker. Escolta'l: el bebop ja hi és en germen."}]},
+{id:"swing",any:"1935–1945",nom:"L'era del swing",ciutat:"Nova York i tot el país",claus:["Big bands","La música popular del moment","Música per ballar"],
+intro:["A partir del 1935, el jazz es converteix en la música popular dels Estats Units. Les big bands omplen sales de ball com el Savoy Ballroom de Harlem i la ràdio les porta a totes les cases.",
+"Benny Goodman, que tocava arranjaments de Fletcher Henderson, és el rei del swing per al gran públic. Al Savoy regna la banda de Chick Webb, amb una jove Ella Fitzgerald. Ellington arriba a la seva plenitud i cantants com Billie Holiday fan del jazz una manera de cantar. És també l'època en què les bandes comencen a barrejar músics blancs i negres en públic."],
+t:[
+{id:"singsing",tit:"Sing, Sing, Sing",qui:"Benny Goodman and His Orchestra · 1937",per:"La bateria tribal de Gene Krupa i el clarinet de Goodman: l'himne de l'era del swing. Era la peça que feia saltar el públic jove a les sales."},
+{id:"tisket",tit:"A-Tisket, A-Tasket",qui:"Chick Webb amb Ella Fitzgerald · 1938",per:"Ella Fitzgerald amb vint anys, amb la banda del Savoy. Una cançó infantil convertida en un èxit enorme, i el començament de la carrera de la cantant més gran del jazz."},
+{id:"atrain",tit:"Take the 'A' Train",qui:"Duke Ellington and His Orchestra · 1941",per:"Composta per Billy Strayhorn, el gran col·laborador d'Ellington, parla del metro que anava a Harlem. Es va convertir en la sintonia de l'orquestra i és un estàndard que tothom coneix."},
+{id:"body",tit:"Body and Soul",qui:"Coleman Hawkins · 1939",per:"Hawkins gairebé no toca la melodia: improvisa sobre els acords. Que una peça així fos un èxit popular era una cosa inaudita, i anuncia el que vindrà amb el bebop."},
+{id:"savoy",tit:"Stompin' at the Savoy",qui:"Benny Goodman and His Orchestra · 1936",per:"Un tema d'Edgar Sampson per a la banda de Chick Webb, al Savoy, que Goodman va convertir en èxit nacional. Swing elegant i lleuger, per ballar el lindy hop."},
+{id:"inthemood",tit:"In the Mood",qui:"Glenn Miller and His Orchestra · 1939",per:"El swing en la seva versió més comercial i polida. El riff d'aquest tema, basat en una frase de Wingy Manone, el reconeix tothom, i va acompanyar els soldats a la Segona Guerra Mundial."},
+{id:"strange",tit:"Strange Fruit",qui:"Billie Holiday · 1939",per:"Un poema contra els linxaments de persones negres al sud dels Estats Units. Billie Holiday el canta amb una contenció que fa esgarrifar. La seva discogràfica habitual no el va voler gravar."},
+{id:"cottontail",tit:"Cotton Tail",qui:"Duke Ellington and His Orchestra · 1940",per:"L'orquestra d'Ellington en el seu millor moment. El solo de saxo tenor de Ben Webster es va convertir en un model per a tota una generació."},
+{id:"minorswing",tit:"Minor Swing",qui:"Quintette du Hot Club de France · 1937",per:"El swing arriba a Europa. A París, Django Reinhardt, un guitarrista gitano que tocava amb només dos dits de la mà esquerra, i el violinista Stéphane Grappelli inventen un jazz sense bateria ni vents."},
+{id:"flyinghome",tit:"Flying Home",qui:"Lionel Hampton and His Orchestra · 1942",per:"El solo de saxo tenor d'Illinois Jacquet, potent i cridaner, va fer embogir el públic. Aquí ja s'hi sent el rhythm and blues que vindrà després."}]},
+{id:"bebop",any:"1941–1955",nom:"Bebop",ciutat:"Harlem i el carrer 52, Nova York",claus:["Velocitat i harmonia","Petits grups","Música per escoltar"],
+intro:["A principis dels quaranta, uns joves músics es reuneixen de matinada al Minton's Playhouse de Harlem. Charlie Parker, Dizzy Gillespie, Thelonious Monk i el bateria Kenny Clarke experimenten amb tempos rapidíssims, harmonies plenes de tensió i melodies angulars.",
+"El bebop deixa de ser música per ballar: és música per escoltar, per a músics virtuosos en grups petits. Els clubs del carrer 52 en són l'aparador. És el naixement del jazz modern."],
+t:[
+{id:"koko",tit:"Ko-Ko",qui:"Charlie Parker's Reboppers · 1945",per:"Parker agafa els acords d'un estàndard, Cherokee, i hi improvisa a una velocitat i amb una invenció que van deixar els altres músics bocabadats. És el manifest del bebop."},
+{id:"salt",tit:"Salt Peanuts",qui:"Dizzy Gillespie amb Charlie Parker · 1945",per:"Els dos fundadors del bebop junts. Dizzy aporta humor, l'espectacle i una trompeta que arriba a notes altíssimes a tota velocitat."},
+{id:"midnight",tit:"'Round Midnight",qui:"Thelonious Monk · 1947",per:"Monk és el bebop de l'altra cara: lent, estrany, amb dissonàncies i silencis. Aquesta balada és una de les composicions més tocades de tot el jazz."},
+{id:"poco",tit:"Un Poco Loco",qui:"Bud Powell · 1951",per:"Bud Powell porta el llenguatge de Parker al piano. Escolta la intensitat gairebé obsessiva i el ritme llatí de la bateria de Max Roach."},
+{id:"groovin",tit:"Groovin' High",qui:"Dizzy Gillespie Sextet · 1945",per:"Dizzy agafa els acords d'una cançó antiga i hi escriu una melodia nova, plena de girs moderns. Era el sistema del bebop: temes nous sobre harmonies conegudes."},
+{id:"tunisia",tit:"A Night in Tunisia",qui:"Charlie Parker Septet · 1946",per:"Un tema de Dizzy amb aire llatí. Cap al solo, Parker fa un break de quatre compassos tan prodigiós que el disc que el recull es va acabar dient «The Famous Alto Break»."},
+{id:"ornithology",tit:"Ornithology",qui:"Charlie Parker Septet · 1946",per:"Parker tenia el sobrenom de «Bird», ocell, i d'aquí el títol. És una melodia nova sobre els acords de How High the Moon, i es va convertir en un dels himnes del bebop."},
+{id:"parkersmood",tit:"Parker's Mood",qui:"Charlie Parker · 1948",per:"Parker lent i al blues. Demostra que el bebop no és només velocitat: aquí cada nota pesa. Ell venia de Kansas City, i el blues sempre hi era."},
+{id:"manteca",tit:"Manteca",qui:"Dizzy Gillespie Big Band amb Chano Pozo · 1947",per:"Dizzy fa entrar el percussionista cubà Chano Pozo a la big band i neix el jazz afrocubà. Primer la conga, després el baix, i després tota l'orquestra."},
+{id:"epistrophy",tit:"Epistrophy",qui:"Thelonious Monk · 1948",per:"Monk i Kenny Clarke la van escriure a l'època del Minton's. Escolta com la melodia gira sobre ella mateixa, amb repeticions que no acaben on esperes. Pur Monk."}]},
+{id:"cool",any:"1949–1964",nom:"Cool i West Coast",ciutat:"Nova York i Califòrnia",claus:["So suau","Arranjaments","Compassos poc habituals"],
+intro:["Després de la febre del bebop, alguns músics busquen un so més tranquil, més pensat. El 1949 Miles Davis, amb l'arranjador Gil Evans i Gerry Mulligan, grava les sessions que després es diran Birth of the Cool: tuba i trompa, sonoritats suaus i arranjaments com de música de cambra.",
+"A Califòrnia, l'anomenat jazz de la Costa Oest pren aquest camí: Chet Baker, Gerry Mulligan i, des de San Francisco, Dave Brubeck. És un jazz més lleuger, amb molt de contrapunt i, a vegades, compassos poc habituals."],
+t:[
+{id:"boplicity",tit:"Boplicity",qui:"Miles Davis · 1949",per:"Un dels temes de Birth of the Cool. Escolta les veus dels instruments barrejades com un sol color, i la trompeta de Miles, sense vibrato i continguda."},
+{id:"bernie",tit:"Bernie's Tune",qui:"Gerry Mulligan Quartet amb Chet Baker · 1952",per:"Un quartet sense piano: el saxo baríton de Mulligan i la trompeta de Baker fan dues melodies que s'entrellacen. És el so de la Costa Oest."},
+{id:"valentine",tit:"My Funny Valentine",qui:"Chet Baker · 1954",per:"Chet Baker cantant, amb una veu fràgil i gairebé xiuxiuejada. Es va convertir en la imatge mateixa del jazz cool."},
+{id:"takefive",tit:"Take Five",qui:"Dave Brubeck Quartet · 1959",per:"Composta pel saxofonista Paul Desmond en un compàs de cinc temps, una cosa estranyíssima aleshores. Tot i això, va ser un èxit mundial, i encara ho és."},
+{id:"jeru",tit:"Jeru",qui:"Miles Davis · 1949",per:"Un altre tema de Birth of the Cool, compost i arranjat per Gerry Mulligan. Fixa't en els canvis de compàs a la melodia, molt subtils, i en la trompa i la tuba que fan el so més dens."},
+{id:"subcon",tit:"Subconscious-Lee",qui:"Lee Konitz amb Lennie Tristano · 1949",per:"El pianista Lennie Tristano tenia una escola a Nova York. El saxo alt de Lee Konitz, amb un so lleuger i línies llargues, és una alternativa a Charlie Parker."},
+{id:"walkinshoes",tit:"Walkin' Shoes",qui:"Gerry Mulligan Quartet amb Chet Baker · 1953",per:"Una altra peça del quartet sense piano de Los Angeles. És caminar a ritme tranquil, com el seu nom indica: aquí sents tota la calma de la Costa Oest."},
+{id:"django",tit:"Django",qui:"Modern Jazz Quartet · 1955",per:"John Lewis la va escriure en record de Django Reinhardt. El Modern Jazz Quartet tocava amb vestit i corbata i portava el jazz a la sala de concerts, amb aires de música barroca."},
+{id:"bluerondo",tit:"Blue Rondo à la Turk",qui:"Dave Brubeck Quartet · 1959",per:"Del mateix disc que Take Five. Brubeck va sentir uns músics turcs tocar en un compàs de nou temps i hi va fer aquest tema, que acaba convertint-se en un blues."},
+{id:"ipanema",tit:"The Girl from Ipanema",qui:"Stan Getz i João Gilberto, amb Astrud Gilberto · 1964",per:"L'herència del cool arriba al Brasil. El saxo suau de Stan Getz s'entén perfectament amb la bossa nova, i aquest disc va ser un èxit mundial."}]},
+{id:"hardbop",any:"1954–1965",nom:"Hard bop",ciutat:"Nova York i Detroit",claus:["Blues i gòspel","Blue Note Records","Energia"],
+intro:["A mitjans dels cinquanta, molts músics, sobretot de la costa Est, responen al cool amb un jazz més dur i més arrelat a l'església i al blues: el hard bop.",
+"Manté el llenguatge del bebop, però hi afegeix el sentiment del gòspel, ritmes que es poden ballar i melodies fàcils de recordar. El segell Blue Note i els seus discos són el gran aparador d'aquest so, amb Art Blakey, Horace Silver, Clifford Brown i Sonny Rollins."],
+t:[
+{id:"moanin",tit:"Moanin'",qui:"Art Blakey and the Jazz Messengers · 1958",per:"Un tema de crida i resposta com a l'església: el piano pregunta i els vents contesten. Blakey va ser una escola de joves talents durant trenta anys."},
+{id:"joyspring",tit:"Joy Spring",qui:"Clifford Brown i Max Roach · 1954",per:"Clifford Brown tenia un so càlid i una tècnica perfecta. Va morir en un accident als 25 anys, però encara avui és un model per als trompetistes."},
+{id:"thomas",tit:"St. Thomas",qui:"Sonny Rollins · 1956",per:"Rollins s'inspira en una melodia del Carib que li cantava la seva mare. És alegre, ballable, i el seu solo de tenor és una lliçó de com desenvolupar una idea."},
+{id:"father",tit:"Song for My Father",qui:"Horace Silver · 1964",per:"Silver, de família de Cap Verd, barreja hard bop i ritme brasiler. La línia de baix inicial és tan famosa que va aparèixer en cançons pop."},
+{id:"bluetrain",tit:"Blue Train",qui:"John Coltrane · 1957",per:"L'únic disc de Coltrane com a líder per a Blue Note. Un blues lent i solemne, amb tres vents a l'uníson, i després Coltrane amb un so ja inconfusible."},
+{id:"blue7",tit:"Blue 7",qui:"Sonny Rollins · 1956",per:"Del disc Saxophone Colossus. El crític Gunther Schuller va escriure un estudi famós sobre aquest solo: Rollins no fa frases soltes, sinó que desenvolupa un sol motiu com un compositor."},
+{id:"bluesmarch",tit:"Blues March",qui:"Art Blakey and the Jazz Messengers · 1958",per:"Benny Golson va escriure aquesta marxa de blues: és com si la banda de desfilada de Nova Orleans hagués arribat als anys cinquanta. Escolta la bateria de Blakey."},
+{id:"mingus",tit:"Better Git It in Your Soul",qui:"Charles Mingus · 1959",per:"Mingus porta l'església baptista al jazz: palmes, crits i un ritme en sis temps que no para. Del disc Mingus Ah Um, el mateix any que Kind of Blue."},
+{id:"worksong",tit:"Work Song",qui:"Cannonball Adderley · 1960",per:"Un tema de Nat Adderley inspirat en els cants de treball de les cadenes de presos. És el soul jazz: hard bop amb la terra del sud i el blues a primer pla."},
+{id:"sidewinder",tit:"The Sidewinder",qui:"Lee Morgan · 1964",per:"El gran èxit comercial de Blue Note. Un ritme gairebé de boogaloo, un riff fàcil de recordar i un Lee Morgan desbordant."}]},
+{id:"modal",any:"1959–1970",nom:"Modal i free",ciutat:"Nova York",claus:["Escales en lloc d'acords","Coltrane","Llibertat total"],
+intro:["El 1959 és un any màgic. Miles Davis grava Kind of Blue, el disc de jazz més venut de la història: en lloc de canviar d'acord constantment, els músics improvisen sobre escales, els modes. Neix el jazz modal, més espaiós.",
+"El mateix any, Ornette Coleman arriba a Nova York i proposa una cosa encara més radical: improvisar sense acords fixos. És el free jazz. John Coltrane, que havia tocat amb Miles, porta la seva recerca fins a l'espiritualitat amb A Love Supreme."],
+t:[
+{id:"sowhat",tit:"So What",qui:"Miles Davis · 1959",per:"El tema que obre Kind of Blue. Tot el tema es mou sobre només dos modes. Escolta com cada solista, Miles, Coltrane i Cannonball Adderley, ho omple d'una manera diferent."},
+{id:"giant",tit:"Giant Steps",qui:"John Coltrane · 1960",per:"El contrari de So What: acords que canvien a una velocitat endimoniada. És un dels reptes més difícils del jazz i la demostració del domini tècnic de Coltrane."},
+{id:"debby",tit:"Waltz for Debby",qui:"Bill Evans Trio · 1961",per:"Gravat en directe al Village Vanguard. Bill Evans, pianista de Kind of Blue, crea un trio on piano, contrabaix i bateria dialoguen com a iguals."},
+{id:"lonely",tit:"Lonely Woman",qui:"Ornette Coleman · 1959",per:"Del disc The Shape of Jazz to Come. Sense piano ni acords que guiïn, el saxo d'Ornette plora una melodia que no s'assembla a res anterior. El free jazz comença aquí."},
+{id:"supreme",tit:"A Love Supreme, part I: Acknowledgement",qui:"John Coltrane Quartet · 1964",per:"Una pregària en forma de suite. Cap al final, el quartet repeteix el motiu de quatre notes i Coltrane hi canta les paraules «a love supreme»."},
+{id:"allblues",tit:"All Blues",qui:"Miles Davis · 1959",per:"També de Kind of Blue. Un blues en compàs de tres per quatre, sobre una figura de baix que es repeteix com una ona. Escolta el piano de Bill Evans."},
+{id:"favthings",tit:"My Favorite Things",qui:"John Coltrane · 1961",per:"Una cançó de Sonrisas y lágrimas convertida en un llarg viatge modal. Coltrane toca el saxo soprano, i McCoy Tyner al piano construeix una catifa hipnòtica."},
+{id:"ghosts",tit:"Ghosts",qui:"Albert Ayler · 1964",per:"El free jazz d'Ayler sona com una cançó popular, o una marxa de banda, però tocada amb un vibrato enorme i crits. Molt estrany i molt emocionant al mateix temps."},
+{id:"maiden",tit:"Maiden Voyage",qui:"Herbie Hancock · 1965",per:"Jazz modal, llum i mar. Els acords suspesos de Herbie creen una sensació de flotar. És un dels temes modals més tocats per les noves generacions."},
+{id:"footprints",tit:"Footprints",qui:"Miles Davis Quintet · 1966",per:"Un tema de Wayne Shorter tocat pel segon quintet de Miles. La secció rítmica, amb Herbie Hancock, Ron Carter i Tony Williams, canvia el pols constantment: llibertat dins d'una forma."}]},
+{id:"fusio",any:"1969–1980",nom:"Fusió",ciutat:"Nova York i el món",claus:["Instruments elèctrics","Rock i funk","Ritmes de tot el món"],
+intro:["A finals dels seixanta, el rock i el funk dominen la música popular, i alguns músics de jazz agafen guitarres elèctriques, pianos elèctrics i sintetitzadors.",
+"Miles Davis torna a obrir camí amb Bitches Brew el 1970. Molts dels seus músics funden grups que defineixen la fusió: Herbie Hancock amb els Headhunters, Joe Zawinul i Wayne Shorter amb Weather Report i John McLaughlin amb la Mahavishnu Orchestra. El jazz ja no té una sola ciutat: és de tot el món."],
+t:[
+{id:"bitches",tit:"Bitches Brew",qui:"Miles Davis · 1970",per:"Llarg, fosc, hipnòtic, amb diversos teclats, baixos i bateries alhora. Va escandalitzar els puristes i va obrir la porta al jazz elèctric."},
+{id:"birds",tit:"Birds of Fire",qui:"Mahavishnu Orchestra · 1973",per:"La guitarra de John McLaughlin, el violí i els compassos complexos de la música índia: fusió amb la potència del rock."},
+{id:"chameleon",tit:"Chameleon",qui:"Herbie Hancock · 1973",per:"Herbie, pianista del quintet de Miles, s'endinsa en el funk amb sintetitzadors. Head Hunters va ser durant anys el disc de jazz més venut."},
+{id:"birdland",tit:"Birdland",qui:"Weather Report · 1977",per:"Un homenatge al club Birdland de Nova York, del bebop. Escolta el baix fretless de Jaco Pastorius, que canta com una veu, i la melodia de Zawinul, que es va fer famosíssima."},
+{id:"silentway",tit:"In a Silent Way",qui:"Miles Davis · 1969",per:"L'avantsala de Bitches Brew. Tres pianos elèctrics, la guitarra de John McLaughlin i una calma gairebé ambient. El productor Teo Macero va muntar el disc a partir de llargues cintes."},
+{id:"redclay",tit:"Red Clay",qui:"Freddie Hubbard · 1970",per:"Del segell CTI. Un hard bop que s'electrifica, amb piano elèctric, un groove de funk i la trompeta brillant de Hubbard."},
+{id:"spain",tit:"Spain",qui:"Chick Corea i Return to Forever · 1972",per:"Chick Corea comença amb el Concierto de Aranjuez de Joaquín Rodrigo i després esclata en un tema de melodia llatina. És un dels estàndards moderns."},
+{id:"watermelon",tit:"Watermelon Man",qui:"Herbie Hancock · 1973",per:"Herbie torna a gravar un tema seu de 1962, ara a la manera funk de Head Hunters. Escolta la introducció, imitant una flauta tradicional pigmea bufant una ampolla."},
+{id:"brightsize",tit:"Bright Size Life",qui:"Pat Metheny · 1976",per:"El primer disc del guitarrista Pat Metheny, amb Jaco Pastorius al baix. Un so lluminós i obert, del segell alemany ECM, que va influir en molts guitarristes."},
+{id:"donnalee",tit:"Donna Lee",qui:"Jaco Pastorius · 1976",per:"Un tema de l'època de Charlie Parker tocat només amb baix elèctric i percussió. Jaco demostra que el baix pot ser un instrument solista. El bebop i la fusió es donen la mà."}]}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mode="tot",cur=0,radio=null,player=null,ytReady=false,pending=null;
+let local={};try{local=JSON.parse(localStorage.getItem("jazzLinks")||"{}")}catch(e){}
+const vid=id=>local[id]||ENLLACOS[id]||null;
+const saveLocal=()=>{try{localStorage.setItem("jazzLinks",JSON.stringify(local))}catch(e){}dump()};
+const dump=()=>{};
+const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u.trim())?u.trim():null)};
+const q=t=>encodeURIComponent(t.tit+" "+t.qui.split(" · ")[0]);
+
+/* veu */
+let veu=null;
+const triaVeu=()=>{const v=speechSynthesis.getVoices();veu=v.find(x=>/^ca/i.test(x.lang))||v.find(x=>/^es-ES/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null};
+if("speechSynthesis" in window){triaVeu();speechSynthesis.onvoiceschanged=triaVeu}
+const diu=(txt,fi)=>{if(!("speechSynthesis" in window)){fi&&fi();return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);if(veu){u.voice=veu;u.lang=veu.lang}else u.lang="ca-ES";u.rate=1;u.onend=()=>fi&&fi();u.onerror=()=>fi&&fi();speechSynthesis.speak(u)};
+
+/* mapa */
+$("#line").innerHTML=E.map((e,i)=>`<button class="stop" data-i="${i}"><span class="yr">${e.any}</span><span class="dot"></span><span class="nm">${e.nom}</span><span class="ct">${e.ciutat}</span></button>`).join("");
+$("#line").addEventListener("click",ev=>{const b=ev.target.closest(".stop");if(b){atura();mostra(+b.dataset.i);$("#station").scrollIntoView({behavior:"smooth"})}});
+
+function mostra(i){
+  cur=i;const e=E[i];
+  document.querySelectorAll(".stop").forEach((b,k)=>b.classList.toggle("act",k===i));
+  try{history.replaceState(null,"","#"+e.id)}catch(x){}
+  $("#station").innerHTML=`<aside class="sleeve"><span class="num">${String(i+1).padStart(2,"0")}</span>
+   <h2>${esc(e.nom)}</h2><p class="meta">${esc(e.ciutat)} · ${esc(e.any)}</p>
+   <ul class="keys">${e.claus.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>
+   ${e.intro.map(p=>`<p>${esc(p)}</p>`).join("")}
+   <div class="acts"><button class="btn solid" id="go">Engega la ràdio</button><button class="btn" id="intro">Escolta l'explicació</button>${i<E.length-1?`<button class="btn" id="next">Estació següent →</button>`:""}</div></aside>
+   <ol class="tracks">${e.t.map((t,k)=>pista(t,k)).join("")}</ol>`;
+  $("#go").onclick=()=>engega(0);
+  $("#intro").onclick=()=>{atura();estat("Explicació",e.nom,true);diu(e.intro.join(" "),()=>estat("Ràdio aturada","Tria una peça o engega la ràdio.",false))};
+  const n=$("#next");if(n)n.onclick=()=>{atura();mostra(i+1)};
+}
+function pista(t,k){
+  const v=vid(t.id);
+  return `<li class="trk" id="t-${t.id}"><span class="n">${k+1}</span><h3>${esc(t.tit)}</h3><span class="who">${esc(t.qui)}</span><p>${esc(t.per)}</p>
+  <div class="row"><button class="btn red" data-play="${k}">▶ Escolta</button><button class="btn" data-why="${k}">Per què?</button>
+  ${SP[t.id]?`<a href="https://open.spotify.com/track/${SP[t.id]}" target="_blank" rel="noopener">Obre a Spotify</a>`:`<a href="https://open.spotify.com/search/${q(t)}" target="_blank" rel="noopener">Cerca a Spotify</a>`}</div></li>`;
+}
+$("#station").addEventListener("click",ev=>{
+  const p=ev.target.closest("[data-play]"),w=ev.target.closest("[data-why]");const e=E[cur];
+  if(p){const t=e.t[+p.dataset.play];atura();if(vid(t.id)||SP[t.id])sona(t,()=>estat("Ràdio aturada","Peça acabada.",false));else{window.open("https://open.spotify.com/search/"+q(t),"_blank","noopener")}}
+  if(w){const t=e.t[+w.dataset.why];atura();marca(t.id);estat("Per què aquesta peça",t.tit,true);diu(t.tit+". "+t.qui.replace("·",",")+". "+t.per,()=>estat("Ràdio aturada","",false))}
+});
+$("#station").addEventListener("submit",ev=>{
+  ev.preventDefault();const f=ev.target,t=E[cur].t[+f.dataset.k],inp=f.querySelector("input"),id=ytId(inp.value||"");
+  if(!id){inp.value="";inp.placeholder="No reconec l'enllaç. Copia l'adreça del vídeo";return}
+  local[t.id]=id;saveLocal();mostra(cur);document.getElementById("t-"+t.id).scrollIntoView({block:"center"});
+});
+
+/* reproductor */
+function estat(a,b,on){$("#pinfo").innerHTML=`<b>${esc(a)}</b>${esc(b)}`;$("#player").classList.toggle("playing",!!on)}
+function marca(id){document.querySelectorAll(".trk").forEach(x=>x.classList.toggle("now",x.id==="t-"+id))}
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(pending){const p=pending;pending=null;p()}};
+function carregaYT(){if(document.getElementById("ytapi"))return;const s=document.createElement("script");s.id="ytapi";s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}
+let onFi=null;
+let spApi=null,spCtl=null,spPend=null,spFired=false,spT0=0,spOn=false,spTit="";
+window.onSpotifyIframeApiReady=api=>{spApi=api;if(spPend){const p=spPend;spPend=null;p()}};
+function carregaSP(){if(document.getElementById("spapi"))return;const s=document.createElement("script");s.id="spapi";s.async=true;s.src="https://open.spotify.com/embed/iframe-api/v1";document.body.appendChild(s)}
+function sonaSP(t){
+  const uri="spotify:track:"+SP[t.id],t0=Date.now();spFired=false;spOn=false;spT0=t0;$("#sp").hidden=false;spTit=t.tit+" · "+t.qui;
+  estat("Carregant Spotify…",t.tit,false);
+  setTimeout(()=>{if(spT0!==t0||spOn)return;
+    if(!spApi)estat("Spotify no s'ha pogut carregar","Obre la pàgina des de GitHub Pages en un navegador, o fes servir «Obre a Spotify».",false);
+    else estat("Prem el ▶ verd del reproductor",t.tit+": el navegador no ha deixat que soni sola.",false)},5000);
+  const go=()=>{
+    if(spCtl){spCtl.loadUri(uri);setTimeout(()=>{try{spCtl.play()}catch(x){}},500);return}
+    const el=document.createElement("div");$("#sp").innerHTML="";$("#sp").appendChild(el);
+    spApi.createController(el,{uri,width:"100%",height:80},c=>{spCtl=c;
+      c.addListener("ready",()=>{try{c.play()}catch(x){}});
+      c.addListener("playback_update",e=>{const d=e&&e.data;if(!d)return;
+        const on=!d.isPaused&&d.position>0;if(on!==spOn){spOn=on;estat(on?"Sona ara":"En pausa",spTit,on)}
+        if(!d.duration||Date.now()-spT0<2000)return;
+        if(!spFired&&d.position>=d.duration-1200){spFired=true;if(onFi){const f=onFi;onFi=null;setTimeout(f,800)}}})})};
+  if(spApi)go();else{spPend=go;carregaSP()}
+}
+function sona(t,fi){
+  const v=vid(t.id);onFi=fi;marca(t.id);
+  if(!v){$("#yt").hidden=true;try{player&&player.stopVideo()}catch(x){}sonaSP(t);return}
+  estat("Sona ara",t.tit+" · "+t.qui,true);$("#sp").hidden=true;try{spCtl&&spCtl.pause()}catch(x){}$("#yt").hidden=false;
+  const go=()=>{if(player){player.loadVideoById(v);return}
+    player=new YT.Player("ytp",{width:"100%",height:"100%",videoId:v,playerVars:{autoplay:1,rel:0},events:{onStateChange:ev=>{if(ev.data===0&&onFi){const f=onFi;onFi=null;f()}},onError:()=>{if(onFi){const f=onFi;onFi=null;f()}}}})};
+  if(!document.getElementById("ytp")){$("#yt").innerHTML='<div id="ytp"></div>'}
+  if(ytReady)go();else{pending=go;carregaYT()}
+}
+function engega(k){
+  atura();const e=E[cur];radio={k};
+  const pas=()=>{if(!radio)return;const t=e.t[radio.k];
+    if(!t){radio=null;estat("Fi de l'estació",e.nom+". Pots passar a la següent.",false);marca("");return}
+    marca(t.id);document.getElementById("t-"+t.id).scrollIntoView({behavior:"smooth",block:"center"});
+    const toca=()=>{if(!radio)return;if(vid(t.id)||SP[t.id])sona(t,()=>{if(radio){radio.k++;pas()}});
+      else{estat("Falta l'enllaç",t.tit+": obre-la amb el botó o prem Següent.",false)}};
+    if(mode==="tot"){estat("Per què aquesta peça",t.tit,true);diu(t.tit+". "+t.qui.replace("·",",")+". "+t.per,toca)}else toca()};
+  if(mode==="tot"&&k===0){estat("Explicació",e.nom,true);diu(e.nom+". "+e.intro.join(" "),pas)}else pas();
+}
+function atura(){radio=null;onFi=null;if("speechSynthesis" in window)speechSynthesis.cancel();try{player&&player.stopVideo()}catch(x){}spT0=0;try{spCtl&&spCtl.pause()}catch(x){}$("#yt").hidden=true;estat("Ràdio aturada","Tria una estació i prem «Engega la ràdio».",false)}
+$("#pstop").onclick=atura;
+$("#pnext").onclick=()=>{if(!radio)return;engega(radio.k+1)};
+
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===b))});
+const h=location.hash.slice(1),hi=E.findIndex(e=>e.id===h);
+mostra(hi>=0?hi:0);dump();
+}
+</script>
+</body>
+</html>
