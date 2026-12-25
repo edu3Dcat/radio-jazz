@@ -476,7 +476,9 @@ function sona(t,fi){
 const SCOPES="user-modify-playback-state user-read-playback-state user-read-currently-playing";
 const REDIR=location.origin+location.pathname;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(x){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}}};
-let CID=ls.get("jazzCid")||SPOTIFY_CLIENT_ID,tok=null,devId=null,useC=true,cActiu=false,poll=null,G=0,wl=null;
+// Pista de silenci que sona a Spotify mentre es llegeix l'explicació, perquè l'app no s'aturi i es desconnecti
+const SILENCI="spotify:track:6gWSdJ0JS8hPUrKDUrgEwj";
+let CID=ls.get("jazzCid")||SPOTIFY_CLIENT_ID,tok=null,devId=ls.get("jazzDev"),useC=true,cActiu=false,poll=null,G=0,wl=null;
 try{tok=JSON.parse(ls.get("jazzTok")||"null")}catch(x){}
 const connectat=()=>!!(tok&&CID);
 const usaC=()=>connectat()&&useC;
@@ -510,14 +512,22 @@ async function api(method,path,body){
   if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||("HTTP "+r.status));e.status=r.status;e.reason=j&&j.error&&j.error.reason;throw e}
   return j;
 }
+function desaDisp(){api("GET","/me/player").then(st=>{if(st&&st.device&&st.device.id){devId=st.device.id;ls.set("jazzDev",devId)}}).catch(()=>{})}
+/* manté Spotify sonant (en silenci) mentre parla la veu: si l'app s'atura, el mòbil la desconnecta */
+async function silenci(){
+  if(!usaC())return;
+  try{await api("PUT","/me/player/play",{uris:[SILENCI]});cActiu=true}
+  catch(e){if(e.status===404||e.reason==="NO_ACTIVE_DEVICE"){try{devId=null;if(await triaDisp()){await api("PUT","/me/player/play",{uris:[SILENCI]});cActiu=true}}catch(x){}}}
+}
+const finalPeca=async g=>{if(radio&&radio.mode==="tot"&&g===G)await silenci();else{try{await api("PUT","/me/player/pause")}catch(x){}}};
 async function triaDisp(){
   const j=await api("GET","/me/player/devices");const d=((j&&j.devices)||[]).filter(x=>!x.is_restricted);
-  const a=d.find(x=>x.is_active)||d.find(x=>x.type==="Smartphone")||d[0];devId=a?a.id:null;return devId;
+  const a=d.find(x=>x.is_active)||d.find(x=>x.type==="Smartphone")||d[0];devId=a?a.id:null;ls.set("jazzDev",devId);return devId;
 }
 async function cPlay(uris,g){
   for(;;){
     if(g!==G)return false;
-    try{await api("PUT","/me/player/play",{uris});cActiu=true;return true}
+    try{await api("PUT","/me/player/play",{uris});cActiu=true;desaDisp();return true}
     catch(e){
       if(e.status===404||e.reason==="NO_ACTIVE_DEVICE"){
         try{if(await triaDisp())continue}catch(x){}
@@ -550,9 +560,9 @@ async function cTrack(t,fi,g){
     if(!item){if(started&&++miss>2){parar();fi()}return}
     if(item.id===id){
       if(st.is_playing){started=true;estat(L("sona"),t.tit+" · "+t.qui,true)}else if(started)estat(L("pausa"),t.tit,false);
-      if(st.progress_ms>=item.duration_ms-2500){parar();try{await api("PUT","/me/player/pause")}catch(x){}if(g===G)fi()}
-    }else if(started){parar();try{await api("PUT","/me/player/pause")}catch(x){}if(g===G)fi()}
-  },2000);
+      if(st.progress_ms>=item.duration_ms-1600){parar();await finalPeca(g);if(g===G)fi()}
+    }else if(started){parar();await finalPeca(g);if(g===G)fi()}
+  },1500);
 }
 /* només música amb el compte: tota la resta de la ràdio en una sola llista */
 async function cTot(g){
@@ -593,13 +603,13 @@ async function pas(g){
   const e=E[radio.s];
   if(radio.s!==cur){mostra(radio.s);$("#station").scrollIntoView({behavior:"smooth"})}
   if(radio.mode==="tot"&&!radio.intro&&radio.k===0){
-    radio.intro=true;marca("");estat(L("explic"),e.nom,true);
+    radio.intro=true;marca("");if(usaC())await silenci();if(g!==G)return;estat(L("explic"),e.nom,true);
     await diuP(e.nom+". "+e.intro.join(" "));if(g!==G)return;
   }
   const t=e.t[radio.k];marca(t.id);
   const el=document.getElementById("t-"+t.id);el&&el.scrollIntoView({behavior:"smooth",block:"center"});
   if(radio.mode==="tot"){
-    if(usaC()&&cActiu){try{await api("PUT","/me/player/pause")}catch(x){}}
+    if(usaC()&&!cActiu)await silenci();
     estat(L("perque"),t.tit,true);await diuP(t.tit+". "+t.qui.replace("·",",")+". "+t.per);if(g!==G)return;
   }
   const seg=()=>{if(g!==G||!radio)return;radio.k++;pas(g)};
